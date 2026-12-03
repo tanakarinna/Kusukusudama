@@ -38,6 +38,7 @@ struct KusudamaView: View {
                     isOpened.toggle()
                 }
             }
+            .sensoryFeedback(.impact(weight: .heavy), trigger: isOpened)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .topLeading) {
