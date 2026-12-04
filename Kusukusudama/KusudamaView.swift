@@ -12,6 +12,10 @@ struct KusudamaView: View {
     let message: String
     var onRestart: () -> Void
     var body: some View {
+        GeometryReader { geometry in
+            let screenHeight = geometry.size.height
+            let kusudamaMultiplier = 250.0 / 778.0
+            let diameter = screenHeight * kusudamaMultiplier
         ZStack {
             TaremakuView(message: message)
                 .mask(alignment: .top) {
@@ -27,9 +31,9 @@ struct KusudamaView: View {
             }
 
             ZStack {
-                HalfCircleView(angle: isOpened ? 120 : 90)
+                HalfCircleView(angle: isOpened ? 120 : 90, diameter: diameter)
                     .offset(x: isOpened ? -61 : 0)
-                HalfCircleView(angle: isOpened ? -120 : -90)
+                HalfCircleView(angle: isOpened ? -120 : -90, diameter: diameter)
                     .offset(x: isOpened ? 61 : 0)
             }
             .offset(y:-180)
@@ -50,11 +54,14 @@ struct KusudamaView: View {
             .buttonStyle(.glass)
             .padding(16)
         }
+        }
     }
+        
 }
 
 private struct HalfCircleView: View {
     let angle: Double
+    let diameter: Double
     var body: some View {
         Circle()
             .trim(from: 0, to: 0.5)
@@ -65,7 +72,7 @@ private struct HalfCircleView: View {
                     .stroke(Color(red: 0xC9/255, green: 0x8A/255, blue: 0x1B/255), lineWidth: 4)
             }
             .rotationEffect(.degrees(angle))
-            .frame(width:250, height:250)
+            .frame(width:diameter, height:diameter)
     }
 }
 
