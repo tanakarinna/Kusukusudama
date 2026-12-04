@@ -16,47 +16,47 @@ struct KusudamaView: View {
             let screenHeight = geometry.size.height
             let kusudamaMultiplier = 250.0 / 778.0
             let diameter = screenHeight * kusudamaMultiplier
-        ZStack {
-            TaremakuView(message: message)
-                .mask(alignment: .top) {
-                    Rectangle()
-                        .frame(height: isOpened ? 480 : 0)
-                }
-                .offset(y: 55)
-
-            if isOpened {
-                ForEach(0..<25, id:\.self) { _ in
-                    ConfettiView()
-                }
-            }
-
             ZStack {
-                HalfCircleView(angle: isOpened ? 120 : 90, diameter: diameter)
-                    .offset(x: isOpened ? -61 : 0)
-                HalfCircleView(angle: isOpened ? -120 : -90, diameter: diameter)
-                    .offset(x: isOpened ? 61 : 0)
-            }
-            .offset(y:-180)
-            .onTapGesture {
-                withAnimation(.easeOut(duration: 0.3)) {
-                    isOpened.toggle()
+                TaremakuView(message: message)
+                    .mask(alignment: .top) {
+                        Rectangle()
+                            .frame(height: isOpened ? 480 : 0)
+                    }
+                    .offset(y: 55)
+
+                if isOpened {
+                    ForEach(0..<25, id:\.self) { _ in
+                        ConfettiView()
+                    }
                 }
+
+                ZStack {
+                    HalfCircleView(angle: isOpened ? 120 : 90, diameter: diameter)
+                        .offset(x: isOpened ? -61 : 0)
+                    HalfCircleView(angle: isOpened ? -120 : -90, diameter: diameter)
+                        .offset(x: isOpened ? 61 : 0)
+                }
+                .offset(y:-180)
+                .onTapGesture {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        isOpened.toggle()
+                    }
+                }
+                .sensoryFeedback(.impact(weight: .heavy), trigger: isOpened)
             }
-            .sensoryFeedback(.impact(weight: .heavy), trigger: isOpened)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .topLeading) {
-            Button {
-                onRestart()
-            } label: {
-                Image(systemName: "arrow.counterclockwise")
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .topLeading) {
+                Button {
+                    onRestart()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                }
+                .buttonStyle(.glass)
+                .padding(16)
             }
-            .buttonStyle(.glass)
-            .padding(16)
-        }
         }
     }
-        
+
 }
 
 private struct HalfCircleView: View {
