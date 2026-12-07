@@ -60,7 +60,7 @@ struct KusudamaView: View {
                     Image(systemName: "arrow.counterclockwise")
                 }
                 .buttonStyle(.glass)
-                .padding(16)
+                .padding(16) // 画面の端からの余白はどの機種でも揃えるためにあえて固定値
             }
         }
     }
