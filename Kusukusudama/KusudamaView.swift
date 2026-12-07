@@ -22,6 +22,8 @@ struct KusudamaView: View {
             let taremakuPosition = screenHeight * taremakuPositionToHeightRatio
             let circleHeightToHeightRatio = -180.0 / 778.0
             let circleHeight = screenHeight * circleHeightToHeightRatio
+            let circleOpenPotionToHeightRatio = 61.0 / 778.0
+            let circleOpenPotion = screenHeight * circleOpenPotionToHeightRatio
             ZStack {
                 TaremakuView(message: message, taremakuHeight: taremakuHeight, screenHeight: screenHeight)
                     .mask(alignment: .top) {
@@ -38,9 +40,9 @@ struct KusudamaView: View {
 
                 ZStack {
                     HalfCircleView(angle: isOpened ? 120 : 90, diameter: diameter)
-                        .offset(x: isOpened ? -61 : 0)
+                        .offset(x: isOpened ? -circleOpenPotion : 0)
                     HalfCircleView(angle: isOpened ? -120 : -90, diameter: diameter)
-                        .offset(x: isOpened ? 61 : 0)
+                        .offset(x: isOpened ? circleOpenPotion : 0)
                 }
                 .offset(y: circleHeight)
                 .onTapGesture {
