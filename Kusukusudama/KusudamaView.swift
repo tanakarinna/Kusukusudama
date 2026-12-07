@@ -14,15 +14,21 @@ struct KusudamaView: View {
     var body: some View {
         GeometryReader { geometry in
             let screenHeight = geometry.size.height
-            let kusudamaMultiplier = 250.0 / 778.0
-            let diameter = screenHeight * kusudamaMultiplier
+            let diameterToHeightRatio = 250.0 / 778.0
+            let diameter = screenHeight * diameterToHeightRatio
+            let taremakuHeightToHeightRatio = 480.0 / 778.0
+            let taremakuHeight = screenHeight * taremakuHeightToHeightRatio
+            let taremakuPositionToHeightRatio = 55.0 / 778.0
+            let taremakuPosition = screenHeight * taremakuPositionToHeightRatio
+            let circleHeightToHeightRatio = -180.0 / 778.0
+            let circleHeight = screenHeight * circleHeightToHeightRatio
             ZStack {
-                TaremakuView(message: message)
+                TaremakuView(message: message, taremakuHeight: taremakuHeight, screenHeight: screenHeight)
                     .mask(alignment: .top) {
                         Rectangle()
-                            .frame(height: isOpened ? 480 : 0)
+                            .frame(height: isOpened ? taremakuHeight : 0)
                     }
-                    .offset(y: 55)
+                    .offset(y: taremakuPosition)
 
                 if isOpened {
                     ForEach(0..<25, id:\.self) { _ in
@@ -36,7 +42,7 @@ struct KusudamaView: View {
                     HalfCircleView(angle: isOpened ? -120 : -90, diameter: diameter)
                         .offset(x: isOpened ? 61 : 0)
                 }
-                .offset(y:-180)
+                .offset(y: circleHeight)
                 .onTapGesture {
                     withAnimation(.easeOut(duration: 0.3)) {
                         isOpened.toggle()
@@ -78,16 +84,24 @@ private struct HalfCircleView: View {
 
 private struct TaremakuView: View {
     let message: String
+    let taremakuHeight: Double
+    let screenHeight: Double
+    let taremakuWidthToHeightRatio = 125.0 / 778.0
+    let taremakuCornerRadiusToHeightRatio = 6 / 778.0
+    let taremakuFontSizeToHeightRatio = 24 / 778.0
     var body: some View {
-        RoundedRectangle(cornerRadius: 6)
+        let taremakuWidth = screenHeight * taremakuWidthToHeightRatio
+        let taremakuRadius = screenHeight * taremakuCornerRadiusToHeightRatio
+        let taremakuFontSize = screenHeight * taremakuFontSizeToHeightRatio
+        RoundedRectangle(cornerRadius: taremakuRadius)
             .fill(Color(red: 0xFB/255, green: 0xF3/255, blue: 0xE4/255))
-            .frame(width:125,height:480)
+            .frame(width: taremakuWidth, height: taremakuHeight)
             .overlay {
                 VStack {
                     ForEach(Array(message).indices, id: \.self) { index in
                         Text(String(Array(message)[index]))
                             .foregroundStyle(Color(red: 0x5A/255, green: 0x3E/255, blue: 0x2B/255))
-                            .font(.system(size: 24))
+                            .font(.system(size: taremakuFontSize))
                     }
                 }
             }
