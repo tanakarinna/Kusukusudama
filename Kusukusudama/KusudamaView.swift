@@ -34,7 +34,7 @@ struct KusudamaView: View {
 
                 if isOpened {
                     ForEach(0..<25, id:\.self) { _ in
-                        ConfettiView()
+                        ConfettiView(screenHeight: screenHeight)
                     }
                 }
 
@@ -106,17 +106,24 @@ private struct TaremakuView: View {
 }
 
 private struct ConfettiView: View {
+    let screenHeight: Double
+    let confettiXPositionToHeightRatio = 140.0 / 778.0
+    let confettiYOpenPositionToHeightRatio = 500.0 / 778.0
+    let confettiYClosePositionToHeightRatio = -200.0 / 778.0
     @State private var isFall = false
-    @State private var x = Double.random(in: -140...140)
+    @State private var horizontalRatio = Double.random(in: -1...1)
     @State private var color = Color(red: Double.random(in: 0...1), green: Double.random(in: 0...1), blue: Double.random(in: 0...1))
     @State private var fallingDuration = Double.random(in: 0.8...1.8)
     @State private var rotationAngle = Double.random(in: 560...1000)
     var body: some View {
+        let horizontalOffset = horizontalRatio * screenHeight * confettiXPositionToHeightRatio
+        let fallStartOffset = screenHeight * confettiYOpenPositionToHeightRatio
+        let fallEndOffset = screenHeight * confettiYClosePositionToHeightRatio
         Rectangle()
             .fill(color)
             .frame(width: 10, height: 16)
             .rotation3DEffect(.degrees(isFall ? rotationAngle : 0), axis: (x: 1, y: 1, z: 0))
-            .offset(x: x, y: isFall ? 500 : -200)
+            .offset(x: horizontalOffset, y: isFall ? fallStartOffset : fallEndOffset)
             .animation(.easeIn(duration: fallingDuration), value: isFall)
             .onAppear(){
                 isFall = true
