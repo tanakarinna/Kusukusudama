@@ -18,11 +18,11 @@ struct ContentView: View {
     @State var inputMessage = "" //@Stateってするとviewがデータを所持することになるから、viewの中に書かなきゃ
     var body: some View {
         switch screen {
-            case .card:
+        case .card:
             CardView(inputMessage: $inputMessage, onComplete: {
                 screen = .kusudama
             })
-                  .padding(.horizontal, 16)
+            .padding(.horizontal, 16)
         case .kusudama:
             KusudamaView(message: inputMessage, onRestart: {
                 screen = .card

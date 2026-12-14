@@ -12,75 +12,93 @@ struct KusudamaView: View {
     let message: String
     var onRestart: () -> Void
     var body: some View {
-        ZStack {
-            TaremakuView(message: message)
-                .mask(alignment: .top) {
-                    Rectangle()
-                        .frame(height: isOpened ? 480 : 0)
-                }
-                .offset(y: 55)
-
-            if isOpened {
-                ForEach(0..<25, id:\.self) { _ in
-                    ConfettiView()
-                }
-            }
-
+        GeometryReader { geometry in
+            let screenHeight = geometry.size.height
+            let diameterToHeightRatio = 250.0 / 778.0
+            let diameter = screenHeight * diameterToHeightRatio
+            let taremakuHeightToHeightRatio = 480.0 / 778.0
+            let taremakuHeight = screenHeight * taremakuHeightToHeightRatio
+            let taremakuPositionToHeightRatio = 55.0 / 778.0
+            let taremakuPosition = screenHeight * taremakuPositionToHeightRatio
+            let circleHeightToHeightRatio = -180.0 / 778.0
+            let circleHeight = screenHeight * circleHeightToHeightRatio
+            let circleOpenPositionToHeightRatio = 61.0 / 778.0
+            let circleOpenPosition = screenHeight * circleOpenPositionToHeightRatio
             ZStack {
-                HalfCircleView(angle: isOpened ? 120 : 90)
-                    .offset(x: isOpened ? -61 : 0)
-                HalfCircleView(angle: isOpened ? -120 : -90)
-                    .offset(x: isOpened ? 61 : 0)
-            }
-            .offset(y:-180)
-            .onTapGesture {
-                withAnimation(.easeOut(duration: 0.3)) {
-                    isOpened.toggle()
+                TaremakuView(message: message, taremakuHeight: taremakuHeight, screenHeight: screenHeight)
+                    .mask(alignment: .top) {
+                        Rectangle()
+                            .frame(height: isOpened ? taremakuHeight : 0)
+                    }
+                    .offset(y: taremakuPosition)
+
+                if isOpened {
+                    ForEach(0..<25, id:\.self) { _ in
+                        ConfettiView(screenHeight: screenHeight)
+                    }
                 }
+
+                ZStack {
+                    HalfCircleView(angle: isOpened ? 120 : 90, diameter: diameter)
+                        .offset(x: isOpened ? -circleOpenPosition : 0)
+                    HalfCircleView(angle: isOpened ? -120 : -90, diameter: diameter)
+                        .offset(x: isOpened ? circleOpenPosition : 0)
+                }
+                .offset(y: circleHeight)
+                .onTapGesture {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        isOpened.toggle()
+                    }
+                }
+                .sensoryFeedback(.impact(weight: .heavy), trigger: isOpened)
             }
-            .sensoryFeedback(.impact(weight: .heavy), trigger: isOpened)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .topLeading) {
-            Button {
-                onRestart()
-            } label: {
-                Image(systemName: "arrow.counterclockwise")
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .topLeading) {
+                Button {
+                    onRestart()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                }
+                .buttonStyle(.glass)
+                .padding(16) // 画面の端からの余白はどの機種でも揃えるためにあえて固定値
             }
-            .buttonStyle(.glass)
-            .padding(16)
         }
     }
+
 }
 
 private struct HalfCircleView: View {
     let angle: Double
+    let diameter: Double
     var body: some View {
         Circle()
             .trim(from: 0, to: 0.5)
             .fill(Color(red: 0xF2/255, green: 0xB5/255, blue: 0x3B/255))
-            .overlay {
-                Circle()
-                    .trim(from: 0, to: 0.5)
-                    .stroke(Color(red: 0xC9/255, green: 0x8A/255, blue: 0x1B/255), lineWidth: 4)
-            }
             .rotationEffect(.degrees(angle))
-            .frame(width:250, height:250)
+            .frame(width:diameter, height:diameter)
     }
 }
 
 private struct TaremakuView: View {
     let message: String
+    let taremakuHeight: Double
+    let screenHeight: Double
+    let taremakuWidthToHeightRatio = 125.0 / 778.0
+    let taremakuCornerRadiusToHeightRatio = 6 / 778.0
+    let taremakuFontSizeToHeightRatio = 24 / 778.0
     var body: some View {
-        RoundedRectangle(cornerRadius: 6)
+        let taremakuWidth = screenHeight * taremakuWidthToHeightRatio
+        let taremakuRadius = screenHeight * taremakuCornerRadiusToHeightRatio
+        let taremakuFontSize = screenHeight * taremakuFontSizeToHeightRatio
+        RoundedRectangle(cornerRadius: taremakuRadius)
             .fill(Color(red: 0xFB/255, green: 0xF3/255, blue: 0xE4/255))
-            .frame(width:125,height:480)
+            .frame(width: taremakuWidth, height: taremakuHeight)
             .overlay {
                 VStack {
                     ForEach(Array(message).indices, id: \.self) { index in
                         Text(String(Array(message)[index]))
                             .foregroundStyle(Color(red: 0x5A/255, green: 0x3E/255, blue: 0x2B/255))
-                            .font(.system(size: 24))
+                            .font(.system(size: taremakuFontSize))
                     }
                 }
             }
@@ -88,17 +106,24 @@ private struct TaremakuView: View {
 }
 
 private struct ConfettiView: View {
+    let screenHeight: Double
+    let confettiXPositionToHeightRatio = 140.0 / 778.0
+    let confettiFallEndOffsetToHeightRatio = 500.0 / 778.0
+    let confettiFallStartOffsetToHeightRatio = -200.0 / 778.0
     @State private var isFall = false
-    @State private var x = Double.random(in: -140...140)
+    @State private var horizontalRatio = Double.random(in: -1...1)
     @State private var color = Color(red: Double.random(in: 0...1), green: Double.random(in: 0...1), blue: Double.random(in: 0...1))
     @State private var fallingDuration = Double.random(in: 0.8...1.8)
     @State private var rotationAngle = Double.random(in: 560...1000)
     var body: some View {
+        let horizontalOffset = horizontalRatio * screenHeight * confettiXPositionToHeightRatio
+        let fallEndOffset = screenHeight * confettiFallEndOffsetToHeightRatio
+        let fallStartOffset = screenHeight * confettiFallStartOffsetToHeightRatio
         Rectangle()
             .fill(color)
             .frame(width: 10, height: 16)
             .rotation3DEffect(.degrees(isFall ? rotationAngle : 0), axis: (x: 1, y: 1, z: 0))
-            .offset(x: x, y: isFall ? 500 : -200)
+            .offset(x: horizontalOffset, y: isFall ? fallEndOffset : fallStartOffset)
             .animation(.easeIn(duration: fallingDuration), value: isFall)
             .onAppear(){
                 isFall = true
