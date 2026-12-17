@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+private let baseScreenHeight = 778.0 // iPhone17Proのセーフエリアの高さ
+
 struct KusudamaView: View {
     @State private var isOpened = false
     let message: String
@@ -14,15 +16,15 @@ struct KusudamaView: View {
     var body: some View {
         GeometryReader { geometry in
             let screenHeight = geometry.size.height
-            let diameterToHeightRatio = 250.0 / 778.0
+            let diameterToHeightRatio = 250.0 / baseScreenHeight
             let diameter = screenHeight * diameterToHeightRatio
-            let taremakuHeightToHeightRatio = 480.0 / 778.0
+            let taremakuHeightToHeightRatio = 480.0 / baseScreenHeight
             let taremakuHeight = screenHeight * taremakuHeightToHeightRatio
-            let taremakuPositionToHeightRatio = 55.0 / 778.0
+            let taremakuPositionToHeightRatio = 55.0 / baseScreenHeight
             let taremakuPosition = screenHeight * taremakuPositionToHeightRatio
-            let circleHeightToHeightRatio = -180.0 / 778.0
+            let circleHeightToHeightRatio = -180.0 / baseScreenHeight
             let circleHeight = screenHeight * circleHeightToHeightRatio
-            let circleOpenPositionToHeightRatio = 61.0 / 778.0
+            let circleOpenPositionToHeightRatio = 61.0 / baseScreenHeight
             let circleOpenPosition = screenHeight * circleOpenPositionToHeightRatio
             ZStack {
                 TaremakuView(message: message, taremakuHeight: taremakuHeight, screenHeight: screenHeight)
@@ -83,9 +85,9 @@ private struct TaremakuView: View {
     let message: String
     let taremakuHeight: Double
     let screenHeight: Double
-    let taremakuWidthToHeightRatio = 125.0 / 778.0
-    let taremakuCornerRadiusToHeightRatio = 6 / 778.0
-    let taremakuFontSizeToHeightRatio = 24 / 778.0
+    let taremakuWidthToHeightRatio = 125.0 / baseScreenHeight
+    let taremakuCornerRadiusToHeightRatio = 6 / baseScreenHeight
+    let taremakuFontSizeToHeightRatio = 24 / baseScreenHeight
     let punctuationOffsetToFontSizeRatio = 9.0 / 24.0
     var body: some View {
         let taremakuWidth = screenHeight * taremakuWidthToHeightRatio
@@ -113,9 +115,9 @@ private struct TaremakuView: View {
 
 private struct ConfettiView: View {
     let screenHeight: Double
-    let confettiXPositionToHeightRatio = 140.0 / 778.0
-    let confettiFallEndOffsetToHeightRatio = 500.0 / 778.0
-    let confettiFallStartOffsetToHeightRatio = -200.0 / 778.0
+    let confettiXPositionToHeightRatio = 140.0 / baseScreenHeight
+    let confettiFallEndOffsetToHeightRatio = 500.0 / baseScreenHeight
+    let confettiFallStartOffsetToHeightRatio = -200.0 / baseScreenHeight
     @State private var isFall = false
     @State private var horizontalRatio = Double.random(in: -1...1)
     @State private var color = Color(red: Double.random(in: 0...1), green: Double.random(in: 0...1), blue: Double.random(in: 0...1))
