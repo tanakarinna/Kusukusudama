@@ -96,9 +96,11 @@ private struct TaremakuView: View {
             .overlay {
                 VStack {
                     ForEach(Array(message).indices, id: \.self) { index in
+                        let isLongVowel = String(Array(message)[index]) == "ー" || String(Array(message)[index]) == "-"
                         Text(String(Array(message)[index]))
                             .foregroundStyle(Color(red: 0x5A/255, green: 0x3E/255, blue: 0x2B/255))
                             .font(.system(size: taremakuFontSize))
+                            .rotationEffect(.degrees(isLongVowel ? 90 : 0))
                     }
                 }
             }
