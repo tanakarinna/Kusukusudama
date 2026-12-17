@@ -86,10 +86,12 @@ private struct TaremakuView: View {
     let taremakuWidthToHeightRatio = 125.0 / 778.0
     let taremakuCornerRadiusToHeightRatio = 6 / 778.0
     let taremakuFontSizeToHeightRatio = 24 / 778.0
+    let punctuationOffsetToFontSizeRatio = 9.0 / 24.0
     var body: some View {
         let taremakuWidth = screenHeight * taremakuWidthToHeightRatio
         let taremakuRadius = screenHeight * taremakuCornerRadiusToHeightRatio
         let taremakuFontSize = screenHeight * taremakuFontSizeToHeightRatio
+        let punctuationOffset = taremakuFontSize * punctuationOffsetToFontSizeRatio
         RoundedRectangle(cornerRadius: taremakuRadius)
             .fill(Color(red: 0xFB/255, green: 0xF3/255, blue: 0xE4/255))
             .frame(width: taremakuWidth, height: taremakuHeight)
@@ -97,10 +99,12 @@ private struct TaremakuView: View {
                 VStack {
                     ForEach(Array(message).indices, id: \.self) { index in
                         let isLongVowel = String(Array(message)[index]) == "ー" || String(Array(message)[index]) == "-"
+                        let isPunctuation = String(Array(message)[index]) == "、" || String(Array(message)[index]) == "。" || String(Array(message)[index]) == "," || String(Array(message)[index]) == "."
                         Text(String(Array(message)[index]))
                             .foregroundStyle(Color(red: 0x5A/255, green: 0x3E/255, blue: 0x2B/255))
                             .font(.system(size: taremakuFontSize))
                             .rotationEffect(.degrees(isLongVowel ? 90 : 0))
+                            .offset(x: isPunctuation ? punctuationOffset : 0, y: isPunctuation ? -punctuationOffset : 0)
                     }
                 }
             }
@@ -134,5 +138,5 @@ private struct ConfettiView: View {
 }
 
 #Preview {
-    KusudamaView(message: "１５文字だとちょうどいい大きさ", onRestart: {})
+    KusudamaView(message: "あ、おめでとう.", onRestart: {})
 }
